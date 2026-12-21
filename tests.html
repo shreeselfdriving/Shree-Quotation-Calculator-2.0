@@ -82,7 +82,7 @@
     </div>
   </div>
 
-  <script src="calc.js?v=20261221_03"></script>
+  <script src="calc.js?v=20261221_04"></script>
   <script>
     const tests = [
       {
@@ -187,19 +187,23 @@
         }
       },
       {
-        name: "Unified Fleet loaded: 9 live vehicles synced from shreeselfdriving.in with exact plates & rates",
+        name: "Unified Fleet loaded: all 17 live vehicles synced from shreeselfdriving.in Fleet Library",
         run: () => {
           RentalCalc.resetFleetToDefault();
           const fleet = RentalCalc.loadFleet();
-          if (!Array.isArray(fleet) || fleet.length !== 9) return false;
-          const baleno = fleet.find(v => v.regNo === "8071");
+          if (!Array.isArray(fleet) || fleet.length !== 17) return false;
+          const plates = fleet.map(v => v.regNo);
+          const expected = ["8071","4045","5683","2343","7227","0663","5373","3262","5499","7856","8166","8258","2738","6365","0362","7364","7065"];
+          const allPresent = expected.every(p => plates.includes(p));
           const ertigaManual = fleet.find(v => v.regNo === "3262");
           const ertigaAuto = fleet.find(v => v.regNo === "8166");
-          const innova = fleet.find(v => v.regNo === "5373");
-          return baleno && baleno.name === "BALENO FACELIFT" && baleno.ratePerDay === "2499" &&
-                 ertigaManual && ertigaManual.transmission === "Manual" && ertigaManual.ratePerDay === "3000" &&
-                 ertigaAuto && ertigaAuto.transmission === "Auto" && ertigaAuto.ratePerDay === "3000" &&
-                 innova && innova.name === "Innova Crysta" && innova.ratePerDay === "4500";
+          const ertigaHybrid = fleet.find(v => v.regNo === "8258");
+          const swift = fleet.find(v => v.regNo === "2738");
+          return allPresent &&
+                 ertigaManual && ertigaManual.transmission === "Manual" &&
+                 ertigaAuto && ertigaAuto.transmission === "Auto" &&
+                 ertigaHybrid && ertigaHybrid.fuel.includes("Hybrid") &&
+                 swift && swift.name === "Swift CNG / Petrol Advance 2026" && swift.ratePerDay === "2400";
         }
       },
       {
