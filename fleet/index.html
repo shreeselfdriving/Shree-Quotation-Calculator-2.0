@@ -494,7 +494,7 @@
       var params = 'vehId=' + encodeURIComponent(v.id) + '&vehName=' + encodeURIComponent(v.name) + '&regNo=' + encodeURIComponent(v.regNo || '');
 
       var media = v.image
-        ? '<img src="' + esc(v.image) + '" alt="' + esc(v.name) + '" loading="lazy" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'block\';"><span class="fleet-card-placeholder" style="display:none;">🚗</span>'
+        ? '<img src="' + esc(v.image) + '" alt="' + esc(v.name) + '" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'block\';"><span class="fleet-card-placeholder" style="display:none;">🚗</span>'
         : '<span class="fleet-card-placeholder">🚗</span>';
 
       return '<article class="fleet-card">' +
