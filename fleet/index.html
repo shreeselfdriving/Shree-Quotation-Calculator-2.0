@@ -19,9 +19,15 @@
     min-width: 180px;
   }
   .fleet-toolbar select {
-    flex: 0 1 170px;
-    min-width: 140px;
+    flex: 1 1 150px;
+    min-width: 130px;
+    max-width: 220px;
     height: 44px;
+  }
+  @media (max-width: 600px) {
+    .fleet-toolbar select {
+      max-width: none;
+    }
   }
   .fleet-toolbar input[type="search"] {
     height: 44px;
