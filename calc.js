@@ -754,6 +754,29 @@
     } catch (e) {}
   }
 
+  function normalizeRegKey(regNo) {
+    return String(regNo || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function dedupeFleet(list) {
+    if (!Array.isArray(list)) return [];
+    var seenIds = {};
+    var seenRegs = {};
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i];
+      if (!v || !v.name) continue;
+      var idKey = v.id ? String(v.id).trim().toLowerCase() : '';
+      var regKey = normalizeRegKey(v.regNo);
+      if (idKey && seenIds[idKey]) continue;
+      if (regKey && seenRegs[regKey]) continue;
+      if (idKey) seenIds[idKey] = true;
+      if (regKey) seenRegs[regKey] = true;
+      out.push(v);
+    }
+    return out;
+  }
+
   function loadFleet() {
     var stored = null;
     var deletedIds = [];
@@ -790,19 +813,24 @@
       return [];
     }
 
-    return stored;
+    var unique = dedupeFleet(stored);
+    if (unique.length !== stored.length) {
+      saveFleet(unique, true);
+    }
+    return unique;
   }
 
   var isSyncingFleet = false;
   function saveFleet(list, silent) {
+    var unique = dedupeFleet(list);
     try {
       if (typeof localStorage !== 'undefined') {
-        localStorage.setItem(VEH_STORAGE_KEY, JSON.stringify(list));
+        localStorage.setItem(VEH_STORAGE_KEY, JSON.stringify(unique));
         localStorage.setItem(VEH_VERSION_KEY, FLEET_VERSION);
         if (!silent && !isSyncingFleet && typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
           isSyncingFleet = true;
           try {
-            window.dispatchEvent(new CustomEvent('sdr-fleet-updated', { detail: list }));
+            window.dispatchEvent(new CustomEvent('sdr-fleet-updated', { detail: unique }));
           } finally {
             isSyncingFleet = false;
           }
@@ -841,9 +869,19 @@
     var fullVeh = normalizeVehicle(veh, veh.id || ('veh_' + Date.now()));
     if (!fullVeh.name) return null;
 
-    clearDeletedMarker(fullVeh.id, fullVeh.name, fullVeh.regNo);
-
     var list = loadFleet();
+    var targetIdKey = String(fullVeh.id).trim().toLowerCase();
+    var targetRegKey = normalizeRegKey(fullVeh.regNo);
+    var existing = list.find(function (v) {
+      if (v.id && String(v.id).trim().toLowerCase() === targetIdKey) return true;
+      if (targetRegKey && normalizeRegKey(v.regNo) === targetRegKey) return true;
+      return false;
+    });
+    if (existing) {
+      return existing;
+    }
+
+    clearDeletedMarker(fullVeh.id, fullVeh.name, fullVeh.regNo);
     list.push(fullVeh);
     saveFleet(list);
     return fullVeh;

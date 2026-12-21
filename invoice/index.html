@@ -736,7 +736,7 @@
   </div>
 </div>
 
-<script src="../calc.js?v=20261221_04"></script>
+<script src="../calc.js?v=20261221_05"></script>
 <script src="../html2pdf.bundle.min.js"></script>
 <script>
 (function () {
@@ -841,14 +841,15 @@
   }
 
   function saveVehicles(list) {
-    try {
-      localStorage.setItem('sdr-vehicles', JSON.stringify(list));
-    } catch (e) {}
     if (window.RentalCalc && typeof window.RentalCalc.saveFleet === 'function') {
       try {
         window.RentalCalc.saveFleet(list);
+        return;
       } catch (e) {}
     }
+    try {
+      localStorage.setItem('sdr-vehicles', JSON.stringify(list));
+    } catch (e) {}
   }
 
   function findVehicleHelper(idOrName, regNo) {

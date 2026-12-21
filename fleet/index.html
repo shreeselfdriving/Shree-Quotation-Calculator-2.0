@@ -430,10 +430,12 @@
   </div>
 </div>
 
-<script src="../calc.js?v=20261221_04"></script>
+<script src="../calc.js?v=20261221_05"></script>
 <script>
 (function () {
   'use strict';
+  if (window.__SDR_FLEET_MGR_INIT__) return;
+  window.__SDR_FLEET_MGR_INIT__ = true;
   var RC = window.RentalCalc;
   var $ = function (id) { return document.getElementById(id); };
   var val = function (id) { return (($(id) && $(id).value) || '').trim(); };
@@ -567,7 +569,6 @@
         if (!veh) return;
         if (confirm('Delete "' + veh.name + '" [' + (veh.regNo || 'No Plate') + '] from all tools?')) {
           RC.deleteVehicle(id);
-          renderFleet();
           showToast('Deleted ' + veh.name + ' [' + (veh.regNo || '') + ']', true);
         }
       });
@@ -654,8 +655,10 @@
     if (e.key === 'Escape' && $('modalVehicle').style.display === 'flex') closeModal();
   });
 
+  var isSubmittingFleetVeh = false;
   $('formVehicle').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (isSubmittingFleetVeh) return;
     var mode = val('vMode');
     var targetId = val('vTargetId');
     var payload = {
@@ -683,25 +686,40 @@
       return;
     }
 
-    if (mode === 'edit' && targetId) {
-      RC.updateVehicle(targetId, payload);
-      showToast('Updated ' + payload.name + ' [' + payload.regNo + '] across all tools!');
-    } else if (mode === 'replace' && targetId) {
-      RC.replaceVehicle(targetId, payload);
-      showToast('Replaced vehicle with ' + payload.name + ' [' + payload.regNo + '] across all tools!');
-    } else {
-      RC.addVehicle(payload);
-      showToast('Added ' + payload.name + ' [' + payload.regNo + '] to fleet!');
-    }
+    var submitBtn = $('btnSubmitVehModal');
+    isSubmittingFleetVeh = true;
+    if (submitBtn) submitBtn.disabled = true;
 
-    closeModal();
-    renderFleet();
+    try {
+      if (mode === 'edit' && targetId) {
+        RC.updateVehicle(targetId, payload);
+        showToast('Updated ' + payload.name + ' [' + payload.regNo + '] across all tools!');
+      } else if (mode === 'replace' && targetId) {
+        RC.replaceVehicle(targetId, payload);
+        showToast('Replaced vehicle with ' + payload.name + ' [' + payload.regNo + '] across all tools!');
+      } else {
+        var normReg = payload.regNo.toLowerCase().replace(/\s+/g, ' ');
+        var existing = (RC.loadFleet() || []).find(function (v) {
+          return v.regNo && v.regNo.trim().toLowerCase().replace(/\s+/g, ' ') === normReg;
+        });
+        if (existing) {
+          showToast('Vehicle with plate [' + payload.regNo + '] already exists (' + existing.name + '). Use Edit or Replace.', true);
+          return;
+        }
+        RC.addVehicle(payload);
+        showToast('Added ' + payload.name + ' [' + payload.regNo + '] to fleet!');
+      }
+
+      closeModal();
+    } finally {
+      isSubmittingFleetVeh = false;
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 
   $('btnResetFleet').addEventListener('click', function () {
     if (confirm('Reset fleet to the official 17 vehicles synced from https://shreeselfdriving.in/?\n\nAny custom edits, additions, or deletions will be replaced.')) {
       RC.resetFleetToDefault();
-      renderFleet();
       showToast('Fleet synced with official shreeselfdriving.in data (17 vehicles)!');
     }
   });
@@ -710,12 +728,23 @@
   $('fleetSegmentFilter').addEventListener('change', renderFleet);
   $('fleetFuelFilter').addEventListener('change', renderFleet);
 
-  window.addEventListener('storage', function (e) {
-    if (RC && e.key === RC.VEH_STORAGE_KEY) renderFleet();
-  });
-  window.addEventListener('sdr-fleet-updated', renderFleet);
+  var isRenderingFleet = false;
+  function safeRenderFleet() {
+    if (isRenderingFleet) return;
+    isRenderingFleet = true;
+    try {
+      renderFleet();
+    } finally {
+      isRenderingFleet = false;
+    }
+  }
 
-  renderFleet();
+  window.addEventListener('storage', function (e) {
+    if (RC && e.key === RC.VEH_STORAGE_KEY) safeRenderFleet();
+  });
+  window.addEventListener('sdr-fleet-updated', safeRenderFleet);
+
+  safeRenderFleet();
 })();
 </script>
 </body>
