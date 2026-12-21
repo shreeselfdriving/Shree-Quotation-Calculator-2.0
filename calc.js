@@ -244,13 +244,17 @@
     charges.push({ label: '8. Less: Token / Advance Received', value: '\u2212' + formatINR(calc.token), credit: true });
     charges.push({ label: '9. Balance Due', value: formatINR(balDue), bold: true, highlight: true });
 
+    var vehRows = [
+        { label: 'Vehicle', value: inputs.vehName }
+    ];
+    if (inputs.vehReg) vehRows.push({ label: 'Car Number / Reg.', value: inputs.vehReg });
+    if (inputs.vehTransmission) vehRows.push({ label: 'Transmission', value: inputs.vehTransmission });
+    vehRows.push({ label: 'Fuel Type', value: inputs.vehFuel });
+    vehRows.push({ label: 'Rental Type', value: inputs.vehType || 'Self Drive' });
+    vehRows.push({ label: 'Seating Capacity', value: inputs.vehSeats });
+
     var sections = [
-      { title: '\uD83D\uDE98 VEHICLE DETAILS', rows: [
-        { label: 'Vehicle', value: inputs.vehName },
-        { label: 'Fuel Type', value: inputs.vehFuel },
-        { label: 'Rental Type', value: inputs.vehType || 'Self Drive' },
-        { label: 'Seating Capacity', value: inputs.vehSeats }
-      ] },
+      { title: '\uD83D\uDE98 VEHICLE DETAILS', rows: vehRows },
       { title: '\uD83D\uDCC5 TRIP SCHEDULE', gap: true, rows: [
         { label: '\uD83D\uDFE2 Pickup', value: formatDateTime(inputs.pickup), labelBold: true },
         { label: '\uD83D\uDD34 Return', value: formatDateTime(inputs.return), labelBold: true },
@@ -341,106 +345,193 @@
   }
 
   /* Single Canonical Source of Truth for Fleet & Delivery Points Across Entire Suite */
+  /* Synced directly from https://shreeselfdriving.in/ */
   var VEH_STORAGE_KEY = 'sdr-vehicles';
   var VEH_DELETED_KEY = 'sdr-vehicles-deleted';
+  var VEH_VERSION_KEY = 'sdr-fleet-version';
+  var FLEET_VERSION = '20261221_shreeselfdriving_v2';
   var LOC_STORAGE_KEY = 'sdr-delivery-points';
 
   var DEFAULT_FLEET = [
     {
-      id: 'swift-vxi',
-      name: 'Maruti Swift VXi',
-      regNo: 'MH 46 BV 1001',
-      fuel: 'Petrol',
+      id: 'baleno-facelift-8071',
+      name: 'BALENO FACELIFT',
+      regNo: '8071',
+      segment: 'Sedan',
+      year: '2026 Model',
+      fuel: 'CNG / Petrol',
+      transmission: 'Manual',
       seats: '5 Seater',
-      ratePerDay: '2000',
-      extraHourRate: '150',
+      ratePerDay: '2499',
+      extraHourRate: '100',
       kmPerDay: '300',
       includedKM: '',
       extraKMRate: '9',
-      token: '1000',
-      deposit: '3000',
+      token: '0',
+      deposit: '4000',
       deliveryCharges: '0',
-      washingCharges: '0'
+      washingCharges: '0',
+      image: 'https://shreeselfdriving.in/storage/vehicles/Kmt8fM02UuW4yXWDqU73qWVKSgUVlIr7Cgd1DOEG.jpg'
     },
     {
-      id: 'wagonr-zxi',
-      name: 'Maruti WagonR ZXi',
-      regNo: 'MH 46 BV 1002',
-      fuel: 'Petrol / CNG',
+      id: 'exter-sx-4045',
+      name: 'Exter SX',
+      regNo: '4045',
+      segment: 'SUV',
+      year: '2025 Model',
+      fuel: 'CNG / Petrol',
+      transmission: 'Manual',
       seats: '5 Seater',
-      ratePerDay: '1800',
-      extraHourRate: '120',
+      ratePerDay: '2300',
+      extraHourRate: '100',
       kmPerDay: '300',
       includedKM: '',
       extraKMRate: '8',
-      token: '1000',
-      deposit: '3000',
-      deliveryCharges: '0',
-      washingCharges: '0'
-    },
-    {
-      id: 'ertiga-zxi',
-      name: 'Maruti Ertiga ZXi',
-      regNo: 'MH 46 BV 1003',
-      fuel: 'Petrol / CNG',
-      seats: '7 Seater',
-      ratePerDay: '3000',
-      extraHourRate: '200',
-      kmPerDay: '300',
-      includedKM: '',
-      extraKMRate: '11',
-      token: '1500',
+      token: '0',
       deposit: '4000',
       deliveryCharges: '0',
-      washingCharges: '0'
+      washingCharges: '0',
+      image: 'https://shreeselfdriving.in/storage/vehicles/cJKmJIXZwUFA1tFAUvFyb1nWrZmA1JFFZDTNOgkr.png'
     },
     {
-      id: 'creta-sx',
-      name: 'Hyundai Creta SX',
-      regNo: 'MH 46 BV 1004',
-      fuel: 'Diesel',
+      id: 'hyundai-aura-5683',
+      name: 'Hyundai Aura Hy-CNG (T-Permit)',
+      regNo: '5683',
+      segment: 'Sedan',
+      year: '2025 Model',
+      fuel: 'CNG / Petrol',
+      transmission: 'Manual',
       seats: '5 Seater',
-      ratePerDay: '3500',
-      extraHourRate: '250',
+      ratePerDay: '2000',
+      extraHourRate: '83',
       kmPerDay: '300',
       includedKM: '',
       extraKMRate: '12',
-      token: '2000',
-      deposit: '5000',
+      token: '0',
+      deposit: '2000',
       deliveryCharges: '0',
-      washingCharges: '0'
+      washingCharges: '0',
+      image: 'https://shreeselfdriving.in/storage/vehicles/0mmND4UUx1alhjuofmbEjZd7sx4UKIaPGQVWxcUc.png'
     },
     {
-      id: 'thar-4x4',
-      name: 'Mahindra Thar 4x4',
-      regNo: 'MH 46 BV 1005',
-      fuel: 'Diesel AT',
-      seats: '4 Seater',
+      id: 'hyundai-exter-hx4-2343',
+      name: 'Hyundai Exter HX4',
+      regNo: '2343',
+      segment: 'SUV',
+      year: '2026 Model',
+      fuel: 'CNG / Petrol',
+      transmission: 'Manual',
+      seats: '5 Seater',
+      ratePerDay: '2300',
+      extraHourRate: '100',
+      kmPerDay: '300',
+      includedKM: '',
+      extraKMRate: '8',
+      token: '0',
+      deposit: '4000',
+      deliveryCharges: '0',
+      washingCharges: '0',
+      image: 'https://shreeselfdriving.in/storage/vehicles/04TJZr2A334KUpbkOTEAyf68zzJbiX7liCb4KbeV.png'
+    },
+    {
+      id: 'hyundai-venue-diesel-7227',
+      name: 'Hyundai Venue Diesel',
+      regNo: '7227',
+      segment: 'MPV',
+      year: '2025 Model',
+      fuel: 'Diesel',
+      transmission: 'Manual',
+      seats: '5 Seater',
+      ratePerDay: '2800',
+      extraHourRate: '150',
+      kmPerDay: '300',
+      includedKM: '',
+      extraKMRate: '10',
+      token: '0',
+      deposit: '5000',
+      deliveryCharges: '0',
+      washingCharges: '0',
+      image: 'https://shreeselfdriving.in/storage/vehicles/GHNCb6pOF0CxmHf0QAjsd71s9pBRGOyB9SIXJKlY.png'
+    },
+    {
+      id: 'hyundai-verna-0663',
+      name: 'Hyundai Verna Fluidic 4th Gen',
+      regNo: '0663',
+      segment: 'Sedan',
+      year: '2016 Model',
+      fuel: 'Petrol',
+      transmission: 'Manual',
+      seats: '5 Seater',
+      ratePerDay: '1500',
+      extraHourRate: '63',
+      kmPerDay: '300',
+      includedKM: '',
+      extraKMRate: '12',
+      token: '0',
+      deposit: '2000',
+      deliveryCharges: '0',
+      washingCharges: '0',
+      image: 'https://shreeselfdriving.in/storage/vehicles/MeBXCwLlANHnAtcA8DWQoRfEK68JAjGOCtWxXIRK.png'
+    },
+    {
+      id: 'innova-crysta-5373',
+      name: 'Innova Crysta',
+      regNo: '5373',
+      segment: 'MPV',
+      year: '2025 Model',
+      fuel: 'Diesel',
+      transmission: 'Manual',
+      seats: '7 Seater',
       ratePerDay: '4500',
-      extraHourRate: '300',
+      extraHourRate: '188',
       kmPerDay: '300',
       includedKM: '',
       extraKMRate: '15',
-      token: '2000',
-      deposit: '6000',
+      token: '0',
+      deposit: '3000',
       deliveryCharges: '0',
-      washingCharges: '0'
+      washingCharges: '0',
+      image: 'https://shreeselfdriving.in/storage/vehicles/1gzhMQyBv7y2GcqmwNtkBnSwQ83RCU1aCUGs3PZc.png'
     },
     {
-      id: 'scorpio-n',
-      name: 'Mahindra Scorpio-N',
-      regNo: 'MH 46 BV 1006',
-      fuel: 'Diesel',
+      id: 'ertiga-vxi-3262',
+      name: 'Maruti Suzuki Ertiga CNG/PETROL VXI',
+      regNo: '3262',
+      segment: 'MPV',
+      year: '2025 Model',
+      fuel: 'CNG / Petrol',
+      transmission: 'Manual',
       seats: '7 Seater',
-      ratePerDay: '4000',
-      extraHourRate: '250',
+      ratePerDay: '3000',
+      extraHourRate: '125',
       kmPerDay: '300',
       includedKM: '',
-      extraKMRate: '14',
-      token: '2000',
-      deposit: '5000',
+      extraKMRate: '15',
+      token: '0',
+      deposit: '2000',
       deliveryCharges: '0',
-      washingCharges: '0'
+      washingCharges: '0',
+      image: 'https://shreeselfdriving.in/storage/vehicles/WkGgFWEpe8ifSogyg1UTMHaR8dFKq45SfoNDotJ5.png'
+    },
+    {
+      id: 'ertiga-vxi-8166',
+      name: 'Maruti Suzuki Ertiga CNG/PETROL VXI',
+      regNo: '8166',
+      segment: 'MPV',
+      year: '2025 Model',
+      fuel: 'CNG / Petrol',
+      transmission: 'Auto',
+      seats: '7 Seater',
+      ratePerDay: '3000',
+      extraHourRate: '125',
+      kmPerDay: '300',
+      includedKM: '',
+      extraKMRate: '15',
+      token: '0',
+      deposit: '2000',
+      deliveryCharges: '0',
+      washingCharges: '0',
+      image: 'https://shreeselfdriving.in/storage/vehicles/sqqgwhIPEXvvTTLnTDdA9jYKyjdLWzgIPsniAN20.png'
     }
   ];
 
@@ -457,11 +548,59 @@
     return JSON.parse(JSON.stringify(v));
   }
 
+  function normalizeVehicle(veh, fallbackId) {
+    var name = String((veh && veh.name) || '').trim();
+    return {
+      id: (veh && veh.id) ? String(veh.id).trim() : (fallbackId || ('veh_' + Date.now() + '_' + Math.floor(Math.random() * 1000))),
+      name: name,
+      regNo: String((veh && veh.regNo) || '').trim(),
+      segment: String((veh && veh.segment) || '').trim(),
+      year: String((veh && veh.year) || '').trim(),
+      fuel: String((veh && veh.fuel) || 'Petrol').trim(),
+      transmission: String((veh && veh.transmission) || 'Manual').trim(),
+      seats: String((veh && veh.seats) || '5 Seater').trim(),
+      ratePerDay: String(veh && veh.ratePerDay != null ? veh.ratePerDay : '0').trim(),
+      extraHourRate: String(veh && veh.extraHourRate != null ? veh.extraHourRate : '0').trim(),
+      kmPerDay: String(veh && veh.kmPerDay != null && veh.kmPerDay !== '' ? veh.kmPerDay : '300').trim(),
+      includedKM: String((veh && veh.includedKM) || '').trim(),
+      extraKMRate: String(veh && veh.extraKMRate != null ? veh.extraKMRate : '0').trim(),
+      token: String(veh && veh.token != null && veh.token !== '' ? veh.token : '0').trim(),
+      deposit: String(veh && veh.deposit != null ? veh.deposit : '0').trim(),
+      deliveryCharges: String(veh && veh.deliveryCharges != null ? veh.deliveryCharges : '0').trim(),
+      washingCharges: String(veh && veh.washingCharges != null ? veh.washingCharges : '0').trim(),
+      image: String((veh && veh.image) || '').trim()
+    };
+  }
+
+  function clearDeletedMarker(id, name, regNo) {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        var delRaw = localStorage.getItem(VEH_DELETED_KEY);
+        if (delRaw) {
+          var delList = JSON.parse(delRaw);
+          if (Array.isArray(delList)) {
+            var nLow = (name || '').toLowerCase();
+            var rLow = (regNo || '').toLowerCase();
+            delList = delList.filter(function (d) {
+              if (id && d === id) return false;
+              if (rLow && d === ('reg:' + rLow)) return false;
+              if (!rLow && nLow && d === nLow) return false;
+              return true;
+            });
+            localStorage.setItem(VEH_DELETED_KEY, JSON.stringify(delList));
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
   function loadFleet() {
     var stored = null;
     var deletedIds = [];
+    var storedVersion = null;
     try {
       if (typeof localStorage !== 'undefined') {
+        storedVersion = localStorage.getItem(VEH_VERSION_KEY);
         var raw = localStorage.getItem(VEH_STORAGE_KEY);
         if (raw) stored = JSON.parse(raw);
         var delRaw = localStorage.getItem(VEH_DELETED_KEY);
@@ -469,44 +608,29 @@
       }
     } catch (e) {}
 
+    // One-time migration from legacy dummy fleet (MH 46 BV 1001..1006) to live shreeselfdriving.in fleet
+    if (storedVersion !== FLEET_VERSION) {
+      var fresh = DEFAULT_FLEET.map(cloneVehicle);
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem(VEH_VERSION_KEY, FLEET_VERSION);
+          localStorage.removeItem(VEH_DELETED_KEY);
+        }
+      } catch (e) {}
+      saveFleet(fresh, true);
+      return fresh;
+    }
+
     if (!Array.isArray(stored) || stored.length === 0) {
       if (!Array.isArray(deletedIds) || deletedIds.length === 0) {
-        saveFleet(DEFAULT_FLEET, true);
-        return DEFAULT_FLEET.map(cloneVehicle);
+        var init = DEFAULT_FLEET.map(cloneVehicle);
+        saveFleet(init, true);
+        return init;
       }
       return [];
     }
 
-    var merged = stored.slice();
-    var hasChanges = false;
-
-    DEFAULT_FLEET.forEach(function (def) {
-      var isDeleted = Array.isArray(deletedIds) && deletedIds.some(function (d) {
-        return d === def.id || (def.name && d === def.name.toLowerCase());
-      });
-      if (isDeleted) return;
-
-      var found = merged.find(function (v) {
-        return (v.id && v.id === def.id) ||
-               (v.name && v.name.toLowerCase() === def.name.toLowerCase());
-      });
-      if (!found) {
-        merged.push(cloneVehicle(def));
-        hasChanges = true;
-      } else {
-        for (var k in def) {
-          if (def.hasOwnProperty(k) && (found[k] === undefined || found[k] === null || found[k] === '')) {
-            found[k] = def[k];
-            hasChanges = true;
-          }
-        }
-      }
-    });
-
-    if (hasChanges) {
-      saveFleet(merged, true);
-    }
-    return merged;
+    return stored;
   }
 
   var isSyncingFleet = false;
@@ -514,6 +638,7 @@
     try {
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem(VEH_STORAGE_KEY, JSON.stringify(list));
+        localStorage.setItem(VEH_VERSION_KEY, FLEET_VERSION);
         if (!silent && !isSyncingFleet && typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
           isSyncingFleet = true;
           try {
@@ -540,8 +665,8 @@
         var delList = delRaw ? JSON.parse(delRaw) : [];
         if (!Array.isArray(delList)) delList = [];
         if (delList.indexOf(id) === -1) delList.push(id);
-        if (target.name && delList.indexOf(target.name.toLowerCase()) === -1) {
-          delList.push(target.name.toLowerCase());
+        if (target.regNo && delList.indexOf('reg:' + target.regNo.toLowerCase()) === -1) {
+          delList.push('reg:' + target.regNo.toLowerCase());
         }
         localStorage.setItem(VEH_DELETED_KEY, JSON.stringify(delList));
       }
@@ -553,40 +678,10 @@
 
   function addVehicle(veh) {
     if (!veh || !veh.name) return null;
-    var name = String(veh.name).trim();
-    if (!name) return null;
-    var newId = veh.id || ('veh_' + Date.now());
-    var fullVeh = {
-      id: newId,
-      name: name,
-      regNo: String(veh.regNo || '').trim(),
-      fuel: String(veh.fuel || 'Petrol').trim(),
-      seats: String(veh.seats || '5 Seater').trim(),
-      ratePerDay: String(veh.ratePerDay != null ? veh.ratePerDay : '1800').trim(),
-      extraHourRate: String(veh.extraHourRate != null ? veh.extraHourRate : '100').trim(),
-      kmPerDay: String(veh.kmPerDay != null ? veh.kmPerDay : '300').trim(),
-      includedKM: String(veh.includedKM || '').trim(),
-      extraKMRate: String(veh.extraKMRate != null ? veh.extraKMRate : '8').trim(),
-      token: String(veh.token != null ? veh.token : '1000').trim(),
-      deposit: String(veh.deposit != null ? veh.deposit : '4000').trim(),
-      deliveryCharges: String(veh.deliveryCharges != null ? veh.deliveryCharges : '0').trim(),
-      washingCharges: String(veh.washingCharges != null ? veh.washingCharges : '0').trim()
-    };
+    var fullVeh = normalizeVehicle(veh, veh.id || ('veh_' + Date.now()));
+    if (!fullVeh.name) return null;
 
-    try {
-      if (typeof localStorage !== 'undefined') {
-        var delRaw = localStorage.getItem(VEH_DELETED_KEY);
-        if (delRaw) {
-          var delList = JSON.parse(delRaw);
-          if (Array.isArray(delList)) {
-            delList = delList.filter(function (d) {
-              return d !== fullVeh.id && d !== fullVeh.name.toLowerCase();
-            });
-            localStorage.setItem(VEH_DELETED_KEY, JSON.stringify(delList));
-          }
-        }
-      }
-    } catch (e) {}
+    clearDeletedMarker(fullVeh.id, fullVeh.name, fullVeh.regNo);
 
     var list = loadFleet();
     list.push(fullVeh);
@@ -594,16 +689,96 @@
     return fullVeh;
   }
 
-  function findVehicle(idOrName) {
-    if (!idOrName) return null;
-    var q = String(idOrName).trim().toLowerCase();
+  function updateVehicle(id, patch) {
+    if (!id || !patch) return null;
     var list = loadFleet();
+    var idx = list.findIndex(function (v) { return v.id === id; });
+    if (idx === -1) return null;
+    var existing = list[idx];
+    var merged = {};
+    for (var k in existing) {
+      if (existing.hasOwnProperty(k)) merged[k] = existing[k];
+    }
+    for (var p in patch) {
+      if (patch.hasOwnProperty(p) && patch[p] !== undefined) merged[p] = patch[p];
+    }
+    merged.id = existing.id;
+    var normalized = normalizeVehicle(merged, existing.id);
+    if (!normalized.name) return null;
+    list[idx] = normalized;
+    saveFleet(list);
+    return normalized;
+  }
+
+  function replaceVehicle(id, newVeh) {
+    if (!id || !newVeh || !newVeh.name) return null;
+    var list = loadFleet();
+    var idx = list.findIndex(function (v) { return v.id === id; });
+    if (idx === -1) return null;
+    var newId = (newVeh.id && newVeh.id !== id) ? String(newVeh.id).trim() : ('veh_' + Date.now());
+    // Ensure unique id if colliding with another entry
+    if (list.some(function (v, i) { return i !== idx && v.id === newId; })) {
+      newId = 'veh_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    }
+    var normalized = normalizeVehicle(newVeh, newId);
+    normalized.id = newId;
+    if (!normalized.name) return null;
+    clearDeletedMarker(normalized.id, normalized.name, normalized.regNo);
+    list[idx] = normalized;
+    saveFleet(list);
+    return normalized;
+  }
+
+  function resetFleetToDefault() {
+    var fresh = DEFAULT_FLEET.map(cloneVehicle);
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem(VEH_DELETED_KEY);
+        localStorage.setItem(VEH_VERSION_KEY, FLEET_VERSION);
+      }
+    } catch (e) {}
+    saveFleet(fresh);
+    return fresh;
+  }
+
+  function findVehicle(idOrName, regNo) {
+    var list = loadFleet();
+    if (regNo) {
+      var rQ = String(regNo).trim().toLowerCase();
+      var byExplicitReg = list.find(function (v) {
+        return v.regNo && v.regNo.toLowerCase() === rQ;
+      });
+      if (byExplicitReg) return byExplicitReg;
+    }
+    if (!idOrName) return null;
+    var raw = String(idOrName).trim();
+    var q = raw.toLowerCase();
+
+    // 1. Exact ID match
+    var byId = list.find(function (v) { return v.id && v.id.toLowerCase() === q; });
+    if (byId) return byId;
+
+    // 2. Exact Registration / Car Number match
+    var byReg = list.find(function (v) { return v.regNo && v.regNo.toLowerCase() === q; });
+    if (byReg) return byReg;
+
+    // 3. Bracketed plate inside query, e.g. "Ertiga [8166]"
+    var bracketMatch = raw.match(/\[([^\]]+)\]/);
+    if (bracketMatch) {
+      var bPlate = bracketMatch[1].trim().toLowerCase();
+      var byBracket = list.find(function (v) { return v.regNo && v.regNo.toLowerCase() === bPlate; });
+      if (byBracket) return byBracket;
+    }
+
+    // 4. Exact Name match
+    var byName = list.find(function (v) { return v.name && v.name.toLowerCase() === q; });
+    if (byName) return byName;
+
+    // 5. Partial name / plate match
     return list.find(function (v) {
-      if (v.id && v.id.toLowerCase() === q) return true;
-      if (v.name && v.name.toLowerCase() === q) return true;
       if (v.name && v.name.toLowerCase().indexOf(q) !== -1) return true;
-      if (q.indexOf((v.name || '').toLowerCase()) !== -1) return true;
-      if (v.regNo && v.regNo.toLowerCase() === q) return true;
+      if (v.name && q.indexOf(v.name.toLowerCase()) !== -1) return true;
+      if (v.regNo && q.indexOf(v.regNo.toLowerCase()) !== -1) return true;
       return false;
     }) || null;
   }
