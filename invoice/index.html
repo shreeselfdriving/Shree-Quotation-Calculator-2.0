@@ -841,17 +841,23 @@
     }
   }
 
-  function findVehicleHelper(idOrName) {
+  function findVehicleHelper(idOrName, regNo) {
     if (window.RentalCalc && typeof window.RentalCalc.findVehicle === 'function') {
       try {
-        var found = window.RentalCalc.findVehicle(idOrName);
+        var found = window.RentalCalc.findVehicle(idOrName, regNo);
         if (found) return found;
       } catch (e) {}
     }
     var list = loadVehicles();
+    if (regNo) {
+      var rQ = String(regNo).toLowerCase().trim();
+      var byReg = list.find(function (v) { return v.regNo && v.regNo.toLowerCase() === rQ; });
+      if (byReg) return byReg;
+    }
     var q = String(idOrName || '').toLowerCase().trim();
     return list.find(function (v) {
       return (v.id && v.id.toLowerCase() === q) ||
+             (v.regNo && v.regNo.toLowerCase() === q) ||
              (v.name && v.name.toLowerCase() === q) ||
              (v.name && v.name.toLowerCase().indexOf(q) !== -1);
     }) || null;
@@ -866,7 +872,8 @@
     list.forEach(function (v) {
       var opt = document.createElement('option');
       opt.value = v.id;
-      opt.textContent = v.name + (v.fuel ? ' (' + v.fuel + ')' : '') + (v.ratePerDay ? ' - ₹' + v.ratePerDay + '/day' : '') + (v.regNo ? ' [' + v.regNo + ']' : '');
+      var trans = v.transmission ? ' ' + v.transmission : '';
+      opt.textContent = v.name + (v.regNo ? ' [' + v.regNo + ']' : '') + (v.fuel ? ' (' + v.fuel + trans + ')' : '') + (v.ratePerDay ? ' - ₹' + v.ratePerDay + '/day' : '');
       if (v.id === curr) opt.selected = true;
       sel.appendChild(opt);
     });
@@ -903,7 +910,7 @@
     var v = findVehicleHelper(id);
     if (v) {
       $('vehName').value = v.name + (v.fuel ? ' (' + v.fuel + ')' : '');
-      $('vehReg').value = v.regNo || 'MH 46 BV 1001';
+      $('vehReg').value = v.regNo || '';
       if (v.ratePerDay) $('dayRate').value = v.ratePerDay;
       if (v.extraHourRate) $('extraHourRate').value = v.extraHourRate;
       if (v.deposit) $('deposit').value = v.deposit;
@@ -984,15 +991,15 @@
     if (b.tokenAmount) $('tokenPaid').value = b.tokenAmount;
 
     // Match vehicle in fleet to auto-populate Reg No, day rate, extra hour rate, deposit
-    var v = findVehicleHelper(b.vehicleName);
+    var v = findVehicleHelper(b.vehicleId || b.vehicleName, b.vehicleRegNo);
     if (v) {
       if ($('invVehicleSelect')) $('invVehicleSelect').value = v.id;
-      $('vehReg').value = v.regNo || 'MH 46 BV 1001';
+      $('vehReg').value = v.regNo || b.vehicleRegNo || '';
       if (v.ratePerDay) $('dayRate').value = v.ratePerDay;
       if (v.extraHourRate) $('extraHourRate').value = v.extraHourRate;
       if (v.deposit) $('deposit').value = v.deposit;
     } else {
-      $('vehReg').value = 'MH 46 BV 1001';
+      $('vehReg').value = b.vehicleRegNo || '';
       if (b.totalAmount) $('dayRate').value = b.totalAmount;
     }
 
@@ -1519,18 +1526,23 @@
       var hasParams = false;
       if (p.get('customerName')) { $('custName').value = p.get('customerName'); hasParams = true; }
       if (p.get('customerPhone')) { $('custPhone').value = p.get('customerPhone'); hasParams = true; }
-      if (p.get('vehName')) {
-        var vName = p.get('vehName');
-        $('vehName').value = vName;
+      if (p.get('vehId') || p.get('regNo') || p.get('vehName')) {
+        var vId = p.get('vehId') || '';
+        var vReg = p.get('regNo') || '';
+        var vName = p.get('vehName') || '';
         hasParams = true;
-        var v = findVehicleHelper(vName);
+        var v = findVehicleHelper(vId || vName, vReg);
         if (v) {
           if ($('invVehicleSelect')) $('invVehicleSelect').value = v.id;
-          if (v.regNo) $('vehReg').value = v.regNo;
+          $('vehName').value = vName || (v.name + (v.fuel ? ' (' + v.fuel + ')' : ''));
+          $('vehReg').value = v.regNo || vReg || '';
           if (v.ratePerDay && !p.get('dayRate')) $('dayRate').value = v.ratePerDay;
           if (v.extraHourRate && !p.get('extraHours')) $('extraHourRate').value = v.extraHourRate;
           if (v.deposit && !p.get('deposit')) $('deposit').value = v.deposit;
           if (v.token && !p.get('token')) $('tokenPaid').value = v.token;
+        } else {
+          if (vName) $('vehName').value = vName;
+          if (vReg) $('vehReg').value = vReg;
         }
       }
       if (p.get('dayRate')) { $('dayRate').value = p.get('dayRate'); hasParams = true; }
