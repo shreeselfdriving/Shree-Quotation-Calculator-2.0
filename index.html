@@ -52,25 +52,6 @@
 
   <div class="tool-grid" id="tools"></div>
 
-  <!-- ================= SYNCHRONIZED FLEET SHOWCASE ================= -->
-  <section class="card" style="margin-bottom: 24px; padding: 24px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
-      <div>
-        <h2 style="font-size: 1.35rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
-          🚗 Active Fleet Vehicles (Synced Across Suite)
-        </h2>
-        <p style="color: var(--text-muted); font-size: 0.88rem; margin: 4px 0 0;">
-          All cars synchronized in real-time across Quotation Calculator, Booking Calendar, and GST Invoice Generator.
-        </p>
-      </div>
-      <span class="badge" id="fleetBadgeCount" style="background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.35); padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.82rem;">
-        ✅ 6 Fleet Cars Live
-      </span>
-    </div>
-
-    <div class="fleet-grid" id="fleetGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;"></div>
-  </section>
-
   <!-- ================= CONTACT US ================= -->
   <section class="contact-section card">
     <div class="contact-head">
@@ -129,7 +110,7 @@
   <p class="foot">Shree Self Driving &middot; Fast, Offline-First Static Web Application</p>
 </div>
 
-<script src="calc.js?v=20261118_02"></script>
+<script src="calc.js?v=20261221_01"></script>
 <script>
 (function () {
   'use strict';
@@ -155,6 +136,13 @@
       badge: 'GST Rule 46',
       desc: 'Convert confirmed quotations directly into GST-compliant tax invoices with PDF export and WhatsApp receipts.',
       href: 'invoice/index.html'
+    },
+    {
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+      name: 'Fleet Manager',
+      badge: 'Add • Edit • Replace',
+      desc: 'Manage all active fleet cars, registration numbers, and rates synced across Quotation Calculator, Booking Calendar, and GST Invoice Generator.',
+      href: 'fleet/index.html'
     },
     {
       svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
@@ -185,54 +173,6 @@
   }).join('');
 
   document.getElementById('tools').innerHTML = html;
-
-  /* Render Synchronized Fleet Grid */
-  function renderFleetGrid() {
-    var RC = window.RentalCalc;
-    var fleet = (RC && RC.loadFleet) ? RC.loadFleet() : [];
-    var badge = document.getElementById('fleetBadgeCount');
-    if (badge) badge.textContent = '✅ ' + fleet.length + ' Fleet Cars Live';
-
-    var grid = document.getElementById('fleetGrid');
-    if (!grid) return;
-
-    var fleetHtml = fleet.map(function (v) {
-      var price = Number(v.ratePerDay) || 0;
-      return '<div class="card" style="background: var(--surface-raised); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">' +
-        '<div>' +
-          '<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">' +
-            '<h4 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text);">' + esc(v.name) + '</h4>' +
-            '<span style="font-size: 10px; font-weight: 800; text-transform: uppercase; background: rgba(245,158,11,0.12); color: var(--accent-gold); border: 1px solid rgba(245,158,11,0.3); border-radius: 6px; padding: 2px 6px;">' + esc(v.regNo || 'MH 46 BV') + '</span>' +
-          '</div>' +
-          '<div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap;">' +
-            '<span>⛽ ' + esc(v.fuel || 'Petrol') + '</span> &bull; ' +
-            '<span>💺 ' + esc(v.seats || '5 Seater') + '</span> &bull; ' +
-            '<span>🛣️ ' + esc(v.kmPerDay || '300') + ' km/d</span>' +
-          '</div>' +
-          '<div style="font-size: 1.25rem; font-weight: 900; color: var(--primary); margin-bottom: 14px;">' +
-            '₹' + price.toLocaleString('en-IN') + '<span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted);"> / day</span>' +
-          '</div>' +
-        '</div>' +
-        '<div style="display: flex; gap: 6px; border-top: 1px solid var(--border); padding-top: 10px;">' +
-          '<a href="quote/index.html?vehName=' + encodeURIComponent(v.name) + '" class="btn ghost" style="flex: 1; padding: 6px 8px; font-size: 11.5px; text-align: center;">Quote</a>' +
-          '<a href="calendar/index.html?vehName=' + encodeURIComponent(v.name) + '" class="btn ghost" style="flex: 1; padding: 6px 8px; font-size: 11.5px; text-align: center;">Book</a>' +
-          '<a href="invoice/index.html?vehName=' + encodeURIComponent(v.name) + '" class="btn ghost" style="flex: 1; padding: 6px 8px; font-size: 11.5px; text-align: center;">Invoice</a>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-
-    grid.innerHTML = fleetHtml;
-  }
-
-  renderFleetGrid();
-
-  window.addEventListener('storage', function (e) {
-    if (window.RentalCalc && e.key === window.RentalCalc.VEH_STORAGE_KEY) {
-      renderFleetGrid();
-    }
-  });
-
-  window.addEventListener('sdr-fleet-updated', renderFleetGrid);
 })();
 </script>
 </body>

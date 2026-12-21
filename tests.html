@@ -82,7 +82,7 @@
     </div>
   </div>
 
-  <script src="calc.js?v=20261118_02"></script>
+  <script src="calc.js?v=20261221_01"></script>
   <script>
     const tests = [
       {
@@ -187,29 +187,46 @@
         }
       },
       {
-        name: "Unified Fleet loaded: 6 standard fleet vehicles present with all attributes",
+        name: "Unified Fleet loaded: 9 live vehicles synced from shreeselfdriving.in with exact plates & rates",
         run: () => {
+          RentalCalc.resetFleetToDefault();
           const fleet = RentalCalc.loadFleet();
-          if (!Array.isArray(fleet) || fleet.length < 6) return false;
-          const swift = fleet.find(v => v.id === "swift-vxi");
-          const ertiga = fleet.find(v => v.id === "ertiga-zxi");
-          const thar = fleet.find(v => v.id === "thar-4x4");
-          return swift && swift.regNo === "MH 46 BV 1001" &&
-                 ertiga && ertiga.seats === "7 Seater" &&
-                 thar && thar.ratePerDay === "4500";
+          if (!Array.isArray(fleet) || fleet.length !== 9) return false;
+          const baleno = fleet.find(v => v.regNo === "8071");
+          const ertigaManual = fleet.find(v => v.regNo === "3262");
+          const ertigaAuto = fleet.find(v => v.regNo === "8166");
+          const innova = fleet.find(v => v.regNo === "5373");
+          return baleno && baleno.name === "BALENO FACELIFT" && baleno.ratePerDay === "2499" &&
+                 ertigaManual && ertigaManual.transmission === "Manual" && ertigaManual.ratePerDay === "3000" &&
+                 ertigaAuto && ertigaAuto.transmission === "Auto" && ertigaAuto.ratePerDay === "3000" &&
+                 innova && innova.name === "Innova Crysta" && innova.ratePerDay === "4500";
         }
       },
       {
-        name: "Fleet lookup helper (findVehicle) by ID, exact name and partial name",
+        name: "Fleet lookup helper (findVehicle) distinguishes duplicate Ertigas by ID and car number",
         run: () => {
-          const byId = RentalCalc.findVehicle("swift-vxi");
-          const byName = RentalCalc.findVehicle("Maruti Ertiga ZXi");
-          const byPartial = RentalCalc.findVehicle("Scorpio");
-          const byReg = RentalCalc.findVehicle("MH 46 BV 1004");
-          return byId && byId.name === "Maruti Swift VXi" &&
-                 byName && byName.id === "ertiga-zxi" &&
-                 byPartial && byPartial.id === "scorpio-n" &&
-                 byReg && byReg.id === "creta-sx";
+          const byIdManual = RentalCalc.findVehicle("ertiga-vxi-3262");
+          const byIdAuto = RentalCalc.findVehicle("ertiga-vxi-8166");
+          const byReg = RentalCalc.findVehicle("7227");
+          const byBracket = RentalCalc.findVehicle("Maruti Suzuki Ertiga CNG/PETROL VXI [8166]");
+          return byIdManual && byIdManual.regNo === "3262" &&
+                 byIdAuto && byIdAuto.regNo === "8166" &&
+                 byReg && byReg.name === "Hyundai Venue Diesel" &&
+                 byBracket && byBracket.regNo === "8166";
+        }
+      },
+      {
+        name: "Fleet Edit & Replace: updateVehicle modifies in-place and replaceVehicle swaps vehicle in same slot",
+        run: () => {
+          const temp = RentalCalc.addVehicle({ name: "Temp Edit Car", regNo: "9901", ratePerDay: "1900" });
+          const edited = RentalCalc.updateVehicle(temp.id, { ratePerDay: "2100", fuel: "Diesel" });
+          const replaced = RentalCalc.replaceVehicle(temp.id, { name: "Replaced Car", regNo: "9902", ratePerDay: "2600" });
+          const foundOld = RentalCalc.findVehicle("9901");
+          const foundNew = RentalCalc.findVehicle("9902");
+          if (replaced && replaced.id) RentalCalc.deleteVehicle(replaced.id);
+          return edited && edited.ratePerDay === "2100" && edited.fuel === "Diesel" &&
+                 replaced && replaced.name === "Replaced Car" &&
+                 !foundOld && foundNew && foundNew.ratePerDay === "2600";
         }
       },
       {
