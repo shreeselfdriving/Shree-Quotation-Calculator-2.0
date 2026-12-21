@@ -1287,6 +1287,7 @@
   /* Conflict Detection for overlapping bookings on same vehicle */
   function checkConflict() {
     var veh = val('bVehicleName').toLowerCase();
+    var vehReg = $('bVehicleReg') ? val('bVehicleReg').toLowerCase() : '';
     var pDate = val('bPickupDate');
     var rDate = val('bReturnDate');
     var bId = val('bId');
@@ -1303,7 +1304,10 @@
     var conflict = bookings.find(function (b) {
       if (b.id === bId) return false;
       if (b.status === 'cancelled' || b.status === 'completed') return false;
-      if ((b.vehicleName || '').toLowerCase() !== veh) return false;
+      var sameVeh = vehReg && b.vehicleRegNo
+        ? (b.vehicleRegNo.toLowerCase() === vehReg)
+        : ((b.vehicleName || '').toLowerCase() === veh);
+      if (!sameVeh) return false;
 
       // Check date overlaps
       var bStart = b.pickupDate;
@@ -1312,7 +1316,8 @@
     });
 
     if (conflict) {
-      textEl.textContent = '⚠️ Attention: "' + conflict.vehicleName + '" is already booked by ' + conflict.customerName + ' (' + conflict.pickupDate + ' to ' + conflict.returnDate + ')!';
+      var label = conflict.vehicleName + (conflict.vehicleRegNo ? ' [' + conflict.vehicleRegNo + ']' : '');
+      textEl.textContent = '⚠️ Attention: "' + label + '" is already booked by ' + conflict.customerName + ' (' + conflict.pickupDate + ' to ' + conflict.returnDate + ')!';
       alertEl.classList.add('show');
       return true;
     } else {
@@ -1322,6 +1327,7 @@
   }
 
   $('bVehicleName').addEventListener('input', checkConflict);
+  if ($('bVehicleReg')) $('bVehicleReg').addEventListener('input', checkConflict);
   $('bPickupDate').addEventListener('change', checkConflict);
   $('bReturnDate').addEventListener('change', checkConflict);
 
@@ -1336,7 +1342,7 @@
       '✅ *ADVANCE BOOKING CONFIRMATION*',
       '━━━━━━━━━━━━━━━━━━━━',
       '👤 *Customer:* ' + b.customerName,
-      '🚙 *Vehicle:* ' + b.vehicleName,
+      '🚙 *Vehicle:* ' + b.vehicleName + (b.vehicleRegNo ? ' [' + b.vehicleRegNo + ']' : ''),
       '📅 *Pickup:* ' + b.pickupDate + ' (' + (b.pickupTime || '10:00 AM') + ')',
       '📅 *Return:* ' + b.returnDate + ' (' + (b.returnTime || '08:00 PM') + ')',
       '━━━━━━━━━━━━━━━━━━━━',
@@ -1369,7 +1375,9 @@
     var p = new URLSearchParams();
     if (b.customerName) p.set('customerName', b.customerName);
     if (b.customerPhone) p.set('customerPhone', b.customerPhone);
+    if (b.vehicleId) p.set('vehId', b.vehicleId);
     if (b.vehicleName) p.set('vehName', b.vehicleName);
+    if (b.vehicleRegNo) p.set('regNo', b.vehicleRegNo);
     if (b.pickupDate) p.set('pickupDate', b.pickupDate);
     if (b.returnDate) p.set('returnDate', b.returnDate);
     if (b.location) p.set('deliveryLocation', b.location);
@@ -1382,7 +1390,9 @@
     var params = new URLSearchParams();
     if (b.customerName) params.set('customerName', b.customerName);
     if (b.customerPhone) params.set('customerPhone', b.customerPhone);
+    if (b.vehicleId) params.set('vehId', b.vehicleId);
     if (b.vehicleName) params.set('vehName', b.vehicleName);
+    if (b.vehicleRegNo) params.set('regNo', b.vehicleRegNo);
     if (b.pickupDate) params.set('pickupDate', b.pickupDate);
     if (b.returnDate) params.set('returnDate', b.returnDate);
     if (b.location) params.set('deliveryLocation', b.location);
@@ -1435,11 +1445,16 @@
 
     var filtered = bookings.filter(function (b) {
       if (statusFilter && b.status !== statusFilter) return false;
-      if (vehFilter && (b.vehicleName || '').toLowerCase().indexOf(vehFilter) === -1) return false;
+      if (vehFilter) {
+        var matchesFilter = (b.vehicleName || '').toLowerCase().indexOf(vehFilter) !== -1 ||
+                            (b.vehicleRegNo || '').toLowerCase() === vehFilter;
+        if (!matchesFilter) return false;
+      }
       if (query) {
         var match = (b.customerName || '').toLowerCase().indexOf(query) !== -1 ||
                     (b.customerPhone || '').indexOf(query) !== -1 ||
-                    (b.vehicleName || '').toLowerCase().indexOf(query) !== -1;
+                    (b.vehicleName || '').toLowerCase().indexOf(query) !== -1 ||
+                    (b.vehicleRegNo || '').toLowerCase().indexOf(query) !== -1;
         if (!match) return false;
       }
       return true;
@@ -1513,11 +1528,16 @@
 
     var filtered = bookings.filter(function (b) {
       if (statusFilter && b.status !== statusFilter) return false;
-      if (vehFilter && (b.vehicleName || '').toLowerCase().indexOf(vehFilter) === -1) return false;
+      if (vehFilter) {
+        var matchesFilter = (b.vehicleName || '').toLowerCase().indexOf(vehFilter) !== -1 ||
+                            (b.vehicleRegNo || '').toLowerCase() === vehFilter;
+        if (!matchesFilter) return false;
+      }
       if (query) {
         var match = (b.customerName || '').toLowerCase().indexOf(query) !== -1 ||
                     (b.customerPhone || '').indexOf(query) !== -1 ||
-                    (b.vehicleName || '').toLowerCase().indexOf(query) !== -1;
+                    (b.vehicleName || '').toLowerCase().indexOf(query) !== -1 ||
+                    (b.vehicleRegNo || '').toLowerCase().indexOf(query) !== -1;
         if (!match) return false;
       }
       return true;
@@ -1554,8 +1574,8 @@
           (b.location ? '<div style="font-size:12px; color:var(--accent-gold); font-weight:600; margin-top:3px;">📍 Delivery: ' + esc(b.location) + '</div>' : '') +
         '</div>' +
         '<div class="b-veh">' +
-          '<div class="b-veh-name">🚗 ' + b.vehicleName + '</div>' +
-          '<div class="b-veh-dates">📅 ' + b.pickupDate + ' ' + (b.pickupTime || '') + ' &rarr; ' + b.returnDate + ' ' + (b.returnTime || '') + '</div>' +
+          '<div class="b-veh-name">🚗 ' + esc(b.vehicleName) + (b.vehicleRegNo ? ' <span style="font-size:10.5px; font-weight:800; color:var(--accent-gold); background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); border-radius:6px; padding:1px 6px; margin-left:4px;">' + esc(b.vehicleRegNo) + '</span>' : '') + '</div>' +
+          '<div class="b-veh-dates">📅 ' + esc(b.pickupDate) + ' ' + esc(b.pickupTime || '') + ' &rarr; ' + esc(b.returnDate) + ' ' + esc(b.returnTime || '') + '</div>' +
         '</div>' +
         '<div class="b-fin">' +
           '<div class="b-token mono-nums">✅ Token: ₹' + (b.tokenAmount || 0).toLocaleString('en-IN') + '</div>' +
