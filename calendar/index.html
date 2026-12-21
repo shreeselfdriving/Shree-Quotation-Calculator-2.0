@@ -1670,6 +1670,8 @@
     populateVehicleSelect();
     $('formBooking').reset();
     $('bId').value = '';
+    if ($('bVehicleId')) $('bVehicleId').value = '';
+    if ($('bVehicleReg')) $('bVehicleReg').value = '';
     $('modalBookingTitle').textContent = 'New Advance Booking';
     $('bStatus').value = 'confirmed';
     $('bConflictAlert').classList.remove('show');
@@ -1684,7 +1686,7 @@
     $('bReturnDate').value = next.toISOString().split('T')[0];
     $('bReturnTime').value = '20:00';
 
-    $('bTokenAmount').value = '1000';
+    $('bTokenAmount').value = '0';
     $('bTotalAmount').value = '';
     $('bLocation').value = 'Office / Self Pickup';
 
@@ -1693,13 +1695,20 @@
   }
 
   function openEditModal(b) {
-    populateVehicleSelect();
+    populateVehicleSelect(b.vehicleId || b.vehicleName);
     $('bId').value = b.id;
     $('modalBookingTitle').textContent = 'Edit Advance Booking';
     $('bCustomerName').value = b.customerName || '';
     $('bCustomerPhone').value = b.customerPhone || '';
     $('bVehicleName').value = b.vehicleName || '';
-    $('bVehicleSelect').value = b.vehicleName || '';
+    if ($('bVehicleId')) $('bVehicleId').value = b.vehicleId || '';
+    if ($('bVehicleReg')) $('bVehicleReg').value = b.vehicleRegNo || '';
+    var matchedVeh = findVehicleHelper(b.vehicleId || b.vehicleName, b.vehicleRegNo);
+    if (matchedVeh && $('bVehicleSelect')) {
+      $('bVehicleSelect').value = matchedVeh.id;
+      if (!b.vehicleRegNo && $('bVehicleReg')) $('bVehicleReg').value = matchedVeh.regNo || '';
+      if (!b.vehicleId && $('bVehicleId')) $('bVehicleId').value = matchedVeh.id || '';
+    }
     $('bPickupDate').value = b.pickupDate || '';
     $('bPickupTime').value = b.pickupTime || '10:00';
     $('bReturnDate').value = b.returnDate || '';
@@ -1805,7 +1814,9 @@
       closeAddVehicleModal();
       populateVehicleSelect(newId);
       if ($('bVehicleSelect')) $('bVehicleSelect').value = newId;
+      if ($('bVehicleId')) $('bVehicleId').value = newId;
       $('bVehicleName').value = saved.name;
+      if ($('bVehicleReg')) $('bVehicleReg').value = saved.regNo || '';
       if (saved.token && !val('bTokenAmount')) {
         $('bTokenAmount').value = saved.token;
       }
@@ -1885,7 +1896,9 @@
         id: id || ('bk-' + Date.now()),
         customerName: name,
         customerPhone: phone,
+        vehicleId: $('bVehicleId') ? val('bVehicleId') : '',
         vehicleName: veh,
+        vehicleRegNo: $('bVehicleReg') ? val('bVehicleReg') : '',
         pickupDate: pDate,
         pickupTime: val('bPickupTime') || '10:00',
         returnDate: rDate,
@@ -2000,19 +2013,24 @@
     try {
       var p = new URLSearchParams(window.location.search);
       var cName = p.get('customerName');
+      var vId = p.get('vehId');
+      var vReg = p.get('regNo');
       var vName = p.get('vehName');
       var pDate = p.get('pickupDate');
-      if (cName || vName || pDate) {
+      if (cName || vId || vName || vReg || pDate) {
         openAddModal(pDate);
         if (cName) $('bCustomerName').value = cName;
         if (p.get('customerPhone')) $('bCustomerPhone').value = p.get('customerPhone');
-        if (vName) {
-          var v = findVehicleHelper(vName);
+        if (vId || vName || vReg) {
+          var v = findVehicleHelper(vId || vName, vReg);
           if (v) {
             $('bVehicleSelect').value = v.id;
+            if ($('bVehicleId')) $('bVehicleId').value = v.id;
             $('bVehicleName').value = v.name;
+            if ($('bVehicleReg')) $('bVehicleReg').value = v.regNo || vReg || '';
           } else {
-            $('bVehicleName').value = vName;
+            if (vName) $('bVehicleName').value = vName;
+            if (vReg && $('bVehicleReg')) $('bVehicleReg').value = vReg;
           }
         }
         if (pDate) $('bPickupDate').value = pDate;
