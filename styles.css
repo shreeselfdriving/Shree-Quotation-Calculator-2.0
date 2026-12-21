@@ -607,55 +607,61 @@ button, input, select, textarea {
 input[type="text"],
 input[type="number"],
 input[type="date"],
+input[type="time"],
 input[type="tel"],
+input[type="email"],
+input[type="search"],
+input[type="url"],
 textarea,
 select {
   width: 100%;
-  background: linear-gradient(180deg, #080e1c 0%, #0d1527 100%);
-  border: 1px solid #1e2c4c;
-  border-top: 1px solid #121c32;
-  border-bottom: 1px solid #2a3d66;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
   color: var(--text-main);
   border-radius: var(--radius-sm);
-  padding: 11px 14px;
-  font-size: 14.5px;
+  padding: 10px 14px;
+  font-size: 14px;
   font-weight: 500;
   min-height: 44px;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
   outline: none;
-  box-shadow: var(--shadow-3d-inset);
+  box-shadow: none;
 }
 
 [data-theme="light"] input[type="text"],
 [data-theme="light"] input[type="number"],
 [data-theme="light"] input[type="date"],
+[data-theme="light"] input[type="time"],
 [data-theme="light"] input[type="tel"],
+[data-theme="light"] input[type="email"],
+[data-theme="light"] input[type="search"],
+[data-theme="light"] input[type="url"],
 [data-theme="light"] textarea,
 [data-theme="light"] select {
-  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+  background: #ffffff;
   border: 1px solid #cbd5e1;
-  border-top: 1px solid #94a3b8;
-  border-bottom: 1px solid #e2e8f0;
   color: #0f172a;
-  box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.06), 0 1px 0 #ffffff;
+  box-shadow: none;
 }
 
 input[type="text"]::placeholder,
 input[type="number"]::placeholder,
 input[type="tel"]::placeholder,
+input[type="search"]::placeholder,
+input[type="url"]::placeholder,
 textarea::placeholder {
   color: var(--text-dim);
   font-size: 13.5px;
 }
 
 input:hover, select:hover, textarea:hover {
-  border-color: rgba(245, 158, 11, 0.4);
+  border-color: rgba(245, 158, 11, 0.45);
 }
 
 input:focus, select:focus, textarea:focus {
   border-color: var(--accent);
-  background: #0f1930;
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.3), 0 0 0 3px rgba(245, 158, 11, 0.28), 0 4px 14px rgba(245, 158, 11, 0.2);
+  background: #0d1527;
+  box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
 [data-theme="light"] input:focus, 
@@ -663,7 +669,7 @@ input:focus, select:focus, textarea:focus {
 [data-theme="light"] textarea:focus {
   background: #ffffff;
   border-color: var(--accent);
-  box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.05), 0 0 0 3px rgba(180, 83, 9, 0.22), 0 4px 14px rgba(180, 83, 9, 0.15);
+  box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
 input[readonly] {
@@ -682,6 +688,7 @@ textarea {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+  align-items: end;
 }
 
 /* Balanced Field Header & Badges */
@@ -888,60 +895,54 @@ textarea {
 }
 
 .chip {
-  background: linear-gradient(180deg, rgba(23, 36, 66, 0.7) 0%, rgba(13, 21, 39, 0.85) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
-  border-bottom: 2px solid rgba(0, 0, 0, 0.4);
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: border-color 150ms ease;
 }
 
 [data-theme="light"] .chip {
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  background: #ffffff;
   border: 1px solid #cbd5e1;
-  border-top: 1px solid #ffffff;
-  border-bottom: 2px solid #cbd5e1;
-  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff;
 }
 
 .chip:hover {
-  transform: translateY(-3px);
-  border-color: rgba(245, 158, 11, 0.45);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35), 0 0 16px rgba(245, 158, 11, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  border-color: rgba(245, 158, 11, 0.4);
 }
 
 .chip .k {
-  font-size: 10.5px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
 
 .chip .v {
-  font-size: 19px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 700;
   color: var(--text-main);
   line-height: 1.2;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  font-variant-numeric: tabular-nums;
 }
 
 .actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 10px;
   margin-bottom: 20px;
 }
 
 .actions .btn {
   width: 100%;
   min-height: 44px;
+}
+
+.actions > .btn:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .banner {
