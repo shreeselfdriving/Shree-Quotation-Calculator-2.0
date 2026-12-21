@@ -430,7 +430,7 @@ Vehicle condition and KM reading will be checked at handover and return.</textar
         </div>
         <div class="field">
           <label for="newVehReg">Registration No. / Plate</label>
-          <input type="text" id="newVehReg" placeholder="e.g. MH 46 BV 1007">
+          <input type="text" id="newVehReg" placeholder="e.g. 3262 or MH 46 BV 3262">
         </div>
       </div>
       <div class="grid2">
@@ -677,6 +677,7 @@ Vehicle condition and KM reading will be checked at handover and return.</textar
 
   function clearVehicleFields() {
     $('vehName').value = '';
+    if ($('vehReg')) $('vehReg').value = '';
     $('vehFuel').value = '';
     $('vehSeats').value = '';
     $('pickupDate').value = '';
@@ -744,8 +745,15 @@ Vehicle condition and KM reading will be checked at handover and return.</textar
       quoteNotes: val('quoteNotes'),
       vehType: val('vehType') || 'Self Drive',
       vehName: val('vehName'),
+      vehReg: $('vehReg') ? val('vehReg') : '',
       vehFuel: val('vehFuel'),
       vehSeats: val('vehSeats'),
+      vehTransmission: (function () {
+        var id = $('vehiclePreset') ? $('vehiclePreset').value : '';
+        if (!id) return '';
+        var m = loadVehicles().find(function (v) { return v.id === id; });
+        return (m && m.transmission) ? m.transmission : '';
+      })(),
       pickup: combine('pickupDate', 'pickupHour', 'pickupMin', 'pickupAmPm'),
       return: combine('returnDate', 'returnHour', 'returnMin', 'returnAmPm'),
       deliveryLocation: val('deliveryLocation'),
@@ -819,6 +827,8 @@ Vehicle condition and KM reading will be checked at handover and return.</textar
              '<div class="q-ref-card-head">🚘 VEHICLE DETAILS</div>' +
              '<div class="q-ref-card-body">' +
                '<div class="q-ref-row"><span class="q-lbl">Vehicle</span><span class="q-val">' + esc(inputs.vehName || 'Car') + '</span></div>' +
+               (inputs.vehReg ? '<div class="q-ref-row"><span class="q-lbl">Car Number / Reg.</span><span class="q-val">' + esc(inputs.vehReg) + '</span></div>' : '') +
+               (inputs.vehTransmission ? '<div class="q-ref-row"><span class="q-lbl">Transmission</span><span class="q-val">' + esc(inputs.vehTransmission) + '</span></div>' : '') +
                '<div class="q-ref-row"><span class="q-lbl">Fuel Type</span><span class="q-val">' + esc(inputs.vehFuel || 'Petrol') + '</span></div>' +
                '<div class="q-ref-row"><span class="q-lbl">Rental Type</span><span class="q-val">' + esc(inputs.vehType || 'Self Drive') + '</span></div>' +
                '<div class="q-ref-row"><span class="q-lbl">Seating Capacity</span><span class="q-val">' + esc(inputs.vehSeats || '5 Seater') + '</span></div>' +
@@ -982,6 +992,8 @@ Vehicle condition and KM reading will be checked at handover and return.</textar
     L.push('');
     L.push('*🚘 VEHICLE DETAILS*');
     L.push('• *Vehicle:* ' + (inputs.vehName || 'Self Drive Car'));
+    if (inputs.vehReg) L.push('• *Car Number / Reg.:* ' + inputs.vehReg);
+    if (inputs.vehTransmission) L.push('• *Transmission:* ' + inputs.vehTransmission);
     if (inputs.vehFuel) L.push('• *Fuel Type:* ' + inputs.vehFuel);
     L.push('• *Rental Type:* ' + (inputs.vehType || 'Self Drive'));
     if (inputs.vehSeats) L.push('• *Seating Capacity:* ' + inputs.vehSeats);
