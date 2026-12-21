@@ -295,6 +295,7 @@
           <option value="CNG">CNG / Petrol</option>
           <option value="Petrol">Petrol</option>
           <option value="Diesel">Diesel</option>
+          <option value="Hybrid">Hybrid</option>
         </select>
       </div>
 
@@ -425,7 +426,7 @@
   </div>
 </div>
 
-<script src="../calc.js?v=20261221_03"></script>
+<script src="../calc.js?v=20261221_04"></script>
 <script>
 (function () {
   'use strict';
@@ -694,10 +695,10 @@
   });
 
   $('btnResetFleet').addEventListener('click', function () {
-    if (confirm('Reset fleet to the official 9 vehicles synced from https://shreeselfdriving.in/?\n\nAny custom edits, additions, or deletions will be replaced.')) {
+    if (confirm('Reset fleet to the official 17 vehicles synced from https://shreeselfdriving.in/?\n\nAny custom edits, additions, or deletions will be replaced.')) {
       RC.resetFleetToDefault();
       renderFleet();
-      showToast('Fleet synced with official shreeselfdriving.in data (9 vehicles)!');
+      showToast('Fleet synced with official shreeselfdriving.in data (17 vehicles)!');
     }
   });
 
