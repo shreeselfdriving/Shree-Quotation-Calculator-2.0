@@ -82,7 +82,7 @@
     </div>
   </div>
 
-  <script src="calc.js?v=20261221_01"></script>
+  <script src="calc.js?v=20261221_03"></script>
   <script>
     const tests = [
       {
@@ -347,6 +347,12 @@
     let failed = 0;
     const container = document.getElementById("results");
 
+    // Snapshot real localStorage so running tests never pollutes user fleet/locations
+    const lsBackup = {};
+    ["sdr-vehicles", "sdr-vehicles-deleted", "sdr-fleet-version", "sdr-delivery-points"].forEach(k => {
+      lsBackup[k] = localStorage.getItem(k);
+    });
+
     tests.forEach((t) => {
       let ok = false;
       try {
@@ -364,6 +370,11 @@
         <span class="badge ${ok ? 'pass' : 'fail'}">${ok ? '✅ PASS' : '❌ FAIL'}</span>
       `;
       container.appendChild(div);
+    });
+
+    Object.keys(lsBackup).forEach(k => {
+      if (lsBackup[k] === null) localStorage.removeItem(k);
+      else localStorage.setItem(k, lsBackup[k]);
     });
 
     document.getElementById("totalCount").innerText = tests.length;
