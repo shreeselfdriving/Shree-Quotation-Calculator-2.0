@@ -942,11 +942,11 @@
       <div class="grid2">
         <div class="field">
           <label for="newVehName">Vehicle Name &amp; Model *</label>
-          <input type="text" id="newVehName" placeholder="e.g. Maruti Suzuki Swift VXI 2024">
+          <input type="text" id="newVehName" placeholder="e.g. BALENO FACELIFT">
         </div>
         <div class="field">
           <label for="newVehReg">Registration No. / Plate</label>
-          <input type="text" id="newVehReg" placeholder="e.g. 3262 or MH 46 BV 3262">
+          <input type="text" id="newVehReg" placeholder="e.g. 8071">
         </div>
       </div>
       <div class="grid2">
@@ -1084,32 +1084,7 @@
         if (Array.isArray(parsed)) return parsed;
       }
     } catch (e) {}
-    // Seed initial realistic bookings if completely fresh
-    var now = new Date();
-    var y = now.getFullYear();
-    var m = (now.getMonth() + 1).toString().padStart(2, '0');
-    var d1 = Math.min(25, now.getDate() + 1).toString().padStart(2, '0');
-    var d2 = Math.min(28, now.getDate() + 3).toString().padStart(2, '0');
-    
-    var initial = [
-      {
-        id: 'bk-' + Date.now(),
-        customerName: 'Rahul Sharma',
-        customerPhone: '9820198201',
-        vehicleName: 'Maruti Swift VXi',
-        pickupDate: y + '-' + m + '-' + d1,
-        pickupTime: '10:00',
-        returnDate: y + '-' + m + '-' + d2,
-        returnTime: '20:00',
-        totalAmount: 5500,
-        tokenAmount: 1000,
-        status: 'confirmed',
-        location: 'Sector 17, Khanda Colony, Panvel',
-        createdAt: new Date().toISOString()
-      }
-    ];
-    saveBookings(initial);
-    return initial;
+    return [];
   }
 
   function saveBookings(list) {

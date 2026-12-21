@@ -349,7 +349,7 @@
   var VEH_STORAGE_KEY = 'sdr-vehicles';
   var VEH_DELETED_KEY = 'sdr-vehicles-deleted';
   var VEH_VERSION_KEY = 'sdr-fleet-version';
-  var FLEET_VERSION = '20261221_shreeselfdriving_v2';
+  var FLEET_VERSION = '20261221_shreeselfdriving_v3';
   var LOC_STORAGE_KEY = 'sdr-delivery-points';
 
   var DEFAULT_FLEET = [
