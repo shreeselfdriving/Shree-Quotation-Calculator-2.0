@@ -1789,7 +1789,7 @@ Vehicle condition and KM reading will be checked at handover and return.</textar
     if (inputs.deliveryLocation) p.set('deliveryLocation', inputs.deliveryLocation);
     if (inputs.token) p.set('token', inputs.token);
     if (calc.totalRental) p.set('totalAmount', calc.totalRental);
-    window.location.href = '../calendar/index.html?' + p.toString();
+    window.location.href = '../calendar/?' + p.toString();
   });
 
   $('btnConvertToInvoice').addEventListener('click', function () {
@@ -1816,7 +1816,7 @@ Vehicle condition and KM reading will be checked at handover and return.</textar
     if (val('pickupDate')) p.set('pickupDate', val('pickupDate'));
     if (val('returnDate')) p.set('returnDate', val('returnDate'));
 
-    window.location.href = '../invoice/index.html?' + p.toString();
+    window.location.href = '../invoice/?' + p.toString();
   });
 
   $('btnReset').addEventListener('click', function () {

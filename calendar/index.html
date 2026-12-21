@@ -1383,7 +1383,7 @@
     if (b.location) p.set('deliveryLocation', b.location);
     if (b.tokenAmount) p.set('token', b.tokenAmount);
     if (b.totalAmount) p.set('dayRate', b.totalAmount);
-    window.location.href = '../invoice/index.html?' + p.toString();
+    window.location.href = '../invoice/?' + p.toString();
   }
 
   function openInQuotationCalculator(b) {
@@ -1398,7 +1398,7 @@
     if (b.location) params.set('deliveryLocation', b.location);
     if (b.tokenAmount) params.set('token', b.tokenAmount);
 
-    window.location.href = '../quote/index.html?' + params.toString();
+    window.location.href = '../quote/?' + params.toString();
   }
 
   /* Render KPI Cards */
