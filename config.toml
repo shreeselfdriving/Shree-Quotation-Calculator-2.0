@@ -1,0 +1,15 @@
+[general]
+cache-control-headers = false
+
+[advanced]
+[[advanced.headers]]
+source = "**/*.html"
+headers = { Cache-Control = "no-cache, no-store, must-revalidate", Pragma = "no-cache", Expires = "0" }
+
+[[advanced.headers]]
+source = "/"
+headers = { Cache-Control = "no-cache, no-store, must-revalidate", Pragma = "no-cache", Expires = "0" }
+
+[[advanced.headers]]
+source = "/**/"
+headers = { Cache-Control = "no-cache, no-store, must-revalidate", Pragma = "no-cache", Expires = "0" }
