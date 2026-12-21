@@ -21,6 +21,10 @@
   .fleet-toolbar select {
     flex: 0 1 170px;
     min-width: 140px;
+    height: 44px;
+  }
+  .fleet-toolbar input[type="search"] {
+    height: 44px;
   }
   .fleet-stats {
     display: grid;
@@ -29,23 +33,22 @@
     margin-bottom: 18px;
   }
   .fleet-stat-card {
-    background: var(--surface-raised);
+    background: var(--input-bg);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 10px;
     padding: 14px 16px;
   }
   .fleet-stat-k {
-    font-size: 11px;
-    font-weight: 700;
+    font-size: 11.5px;
+    font-weight: 600;
     color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
   }
   .fleet-stat-v {
-    font-size: 1.45rem;
-    font-weight: 800;
+    font-size: 1.35rem;
+    font-weight: 700;
     margin-top: 4px;
     color: var(--text-main);
+    font-variant-numeric: tabular-nums;
   }
   .fleet-mgr-grid {
     display: grid;
@@ -53,33 +56,34 @@
     gap: 16px;
   }
   .fleet-card {
-    background: var(--surface-raised);
+    background: var(--card-surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: 12px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: transform 0.18s ease, border-color 0.18s ease;
+    transition: transform 150ms ease, border-color 150ms ease;
   }
   .fleet-card:hover {
-    border-color: var(--accent);
+    border-color: rgba(245, 158, 11, 0.55);
     transform: translateY(-2px);
   }
   .fleet-card-media {
-    height: 148px;
-    background: linear-gradient(135deg, rgba(15,23,42,0.08), rgba(59,130,246,0.08));
+    height: 160px;
+    background: #ffffff;
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
     border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
   }
   .fleet-card-media img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
   }
   .fleet-card-placeholder {
@@ -450,10 +454,10 @@
     var autoCount = fleet.filter(function (v) { return String(v.transmission || '').toLowerCase() === 'auto'; }).length;
     var minRate = fleet.length ? Math.min.apply(null, fleet.map(function (v) { return Number(v.ratePerDay) || 0; })) : 0;
     $('fleetStats').innerHTML =
-      '<div class="fleet-stat-card"><div class="fleet-stat-k">Total Fleet</div><div class="fleet-stat-v">' + fleet.length + ' Cars</div></div>' +
-      '<div class="fleet-stat-card"><div class="fleet-stat-k">7 Seaters (MPV)</div><div class="fleet-stat-v">' + sevenSeaters + '</div></div>' +
+      '<div class="fleet-stat-card"><div class="fleet-stat-k">Total fleet</div><div class="fleet-stat-v">' + fleet.length + ' Cars</div></div>' +
+      '<div class="fleet-stat-card"><div class="fleet-stat-k">7 seaters (MPV)</div><div class="fleet-stat-v">' + sevenSeaters + '</div></div>' +
       '<div class="fleet-stat-card"><div class="fleet-stat-k">Automatic</div><div class="fleet-stat-v">' + autoCount + '</div></div>' +
-      '<div class="fleet-stat-card"><div class="fleet-stat-k">Starting Rate</div><div class="fleet-stat-v" style="color:var(--accent-gold);">₹' + minRate.toLocaleString('en-IN') + '/d</div></div>';
+      '<div class="fleet-stat-card"><div class="fleet-stat-k">Starting rate</div><div class="fleet-stat-v" style="color:var(--accent-gold);">₹' + minRate.toLocaleString('en-IN') + '/d</div></div>';
   }
 
   function renderFleet() {
@@ -522,7 +526,7 @@
             '<a href="../calendar/?' + params + '" class="btn ghost">Book</a>' +
             '<a href="../invoice/?' + params + '" class="btn ghost">Invoice</a>' +
           '</div>' +
-          '<div class="fleet-btn-row">' +
+          '<div class="fleet-btn-row" style="border-top:1px solid var(--border); padding-top:8px;">' +
             '<button type="button" class="btn ghost" data-edit="' + esc(v.id) + '">Edit</button>' +
             '<button type="button" class="btn ghost" style="color:var(--accent-gold); border-color:rgba(245,158,11,0.35);" data-replace="' + esc(v.id) + '">Replace</button>' +
             '<button type="button" class="btn ghost" style="color:var(--red); border-color:rgba(239,68,68,0.35);" data-delete="' + esc(v.id) + '">Delete</button>' +

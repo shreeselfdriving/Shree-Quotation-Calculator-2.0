@@ -1855,8 +1855,39 @@ textarea {
 
 .tool-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 20px;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 720px) {
+  .tool-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+.hub-download-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 24px;
+  margin-top: 20px;
+  margin-bottom: 24px;
+}
+
+.hub-download-strip h3 {
+  margin: 0 0 2px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.hub-download-strip p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
 }
 
 .tool-card {
@@ -1864,70 +1895,48 @@ textarea {
   flex-direction: column;
   text-decoration: none;
   color: inherit;
-  padding: 26px 24px;
-  background: linear-gradient(165deg, rgba(23, 36, 66, 0.75) 0%, rgba(13, 21, 39, 0.88) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-top: 1px solid rgba(255, 255, 255, 0.22);
-  border-bottom: 3px solid rgba(0, 0, 0, 0.55);
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-3d-card);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+  box-shadow: 0 6px 18px -12px rgba(0, 0, 0, 0.55);
+  transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease;
   position: relative;
   overflow: hidden;
 }
 
 [data-theme="light"] .tool-card {
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.92) 100%);
-  border: 1px solid rgba(203, 213, 225, 0.85);
-  border-top: 1px solid #ffffff;
-  border-bottom: 3px solid #cbd5e1;
-  box-shadow: var(--shadow-3d-card);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.1);
 }
 
 .tool-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3.5px;
-  background: linear-gradient(90deg, #f59e0b, #fbbf24, #10b981, #3b82f6);
-  opacity: 0;
-  transition: opacity 0.25s ease;
+  display: none;
 }
 
 .tool-card:hover {
-  transform: translateY(-6px) scale(1.01);
-  border-color: rgba(245, 158, 11, 0.45);
-  box-shadow: var(--shadow-3d-card-hover), 0 0 24px rgba(245, 158, 11, 0.15);
-}
-
-.tool-card:hover::before {
-  opacity: 1;
+  transform: translateY(-2px);
+  border-color: rgba(245, 158, 11, 0.55);
+  background: var(--card-hover);
 }
 
 .tool-card .ti {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(145deg, rgba(245, 158, 11, 0.22) 0%, rgba(217, 119, 6, 0.08) 100%);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  border-top: 1px solid rgba(251, 191, 36, 0.6);
-  border-bottom: 2px solid rgba(180, 83, 9, 0.4);
-  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.25);
   color: var(--accent-gold);
   margin-bottom: 16px;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+  transition: background-color 150ms ease;
 }
 
 .tool-card:hover .ti {
-  transform: translateY(-2px) scale(1.08);
-  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  background: rgba(245, 158, 11, 0.18);
 }
 
 .tool-card .ti svg {

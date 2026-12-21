@@ -132,9 +132,10 @@
   background: var(--input-bg);
   border: 1px solid var(--border);
   color: var(--text-main);
-  padding: 7px 14px 7px 32px;
+  padding: 8px 14px;
   border-radius: 8px;
   font-size: 13.5px;
+  min-height: 40px;
   width: 220px;
   transition: border-color 0.15s;
 }
@@ -143,13 +144,18 @@
   display: flex;
   align-items: center;
 }
+.search-wrap .search-input {
+  padding-left: 38px !important;
+  min-height: 40px;
+}
 .search-icon {
   position: absolute;
-  left: 10px;
+  left: 12px;
   width: 15px;
   height: 15px;
   color: var(--text-muted);
   pointer-events: none;
+  z-index: 2;
 }
 
 /* Month Navigation */
@@ -698,7 +704,7 @@
     <div class="brand-actions">
       <button class="btn primary" id="btnOpenNewBooking" type="button" style="padding:8px 16px; font-weight:700;">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        + New Advance Booking
+        New Advance Booking
       </button>
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">Light mode</button>
     </div>
