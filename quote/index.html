@@ -1164,6 +1164,7 @@ Vehicle condition and KM reading will be checked at handover and return.</textar
     var veh = list.find(function (v) { return v.id === id; });
     if (veh) {
       $('vehName').value = veh.name || '';
+      if ($('vehReg')) $('vehReg').value = veh.regNo || '';
       $('vehFuel').value = veh.fuel || '';
       $('vehSeats').value = veh.seats || '';
       $('ratePerDay').value = veh.ratePerDay != null ? veh.ratePerDay : '';
@@ -1207,6 +1208,7 @@ Vehicle condition and KM reading will be checked at handover and return.</textar
       id = newId;
     }
     veh.name = currentName;
+    if ($('vehReg')) veh.regNo = val('vehReg');
     veh.fuel = val('vehFuel') || 'Petrol';
     veh.seats = val('vehSeats') || '5 Seater';
     veh.ratePerDay = val('ratePerDay');
@@ -1387,6 +1389,7 @@ Vehicle condition and KM reading will be checked at handover and return.</textar
       $('vehiclePreset').value = newId;
 
       $('vehName').value = saved.name;
+      if ($('vehReg')) $('vehReg').value = saved.regNo || '';
       $('vehFuel').value = saved.fuel;
       $('vehSeats').value = saved.seats;
       $('ratePerDay').value = saved.ratePerDay;
@@ -1775,11 +1778,14 @@ Vehicle condition and KM reading will be checked at handover and return.</textar
     }
     var calc = RC.compute(inputs);
     var p = new URLSearchParams();
+    var presetId = $('vehiclePreset') ? $('vehiclePreset').value : '';
     if (inputs.customerName) p.set('customerName', inputs.customerName);
     if (inputs.customerPhone) p.set('customerPhone', inputs.customerPhone);
+    if (presetId) p.set('vehId', presetId);
     if (inputs.vehName) p.set('vehName', inputs.vehName);
-    if (inputs.pickupDate) p.set('pickupDate', inputs.pickupDate);
-    if (inputs.returnDate) p.set('returnDate', inputs.returnDate);
+    if (inputs.vehReg) p.set('regNo', inputs.vehReg);
+    if (val('pickupDate')) p.set('pickupDate', val('pickupDate'));
+    if (val('returnDate')) p.set('returnDate', val('returnDate'));
     if (inputs.deliveryLocation) p.set('deliveryLocation', inputs.deliveryLocation);
     if (inputs.token) p.set('token', inputs.token);
     if (calc.totalRental) p.set('totalAmount', calc.totalRental);
@@ -1794,9 +1800,12 @@ Vehicle condition and KM reading will be checked at handover and return.</textar
     }
     var calc = RC.compute(inputs);
     var p = new URLSearchParams();
+    var presetId = $('vehiclePreset') ? $('vehiclePreset').value : '';
     if (inputs.customerName) p.set('customerName', inputs.customerName);
     if (inputs.customerPhone) p.set('customerPhone', inputs.customerPhone);
+    if (presetId) p.set('vehId', presetId);
     if (inputs.vehName) p.set('vehName', inputs.vehName);
+    if (inputs.vehReg) p.set('regNo', inputs.vehReg);
     if (inputs.ratePerDay) p.set('dayRate', inputs.ratePerDay);
     if (calc.days) p.set('days', calc.days);
     if (calc.extraHours) p.set('extraHours', calc.extraHours);
@@ -1804,8 +1813,8 @@ Vehicle condition and KM reading will be checked at handover and return.</textar
     if (inputs.deposit) p.set('deposit', inputs.deposit);
     if (inputs.token) p.set('token', inputs.token);
     if (calc.discount) p.set('discount', calc.discount);
-    if (inputs.pickupDate) p.set('pickupDate', inputs.pickupDate);
-    if (inputs.returnDate) p.set('returnDate', inputs.returnDate);
+    if (val('pickupDate')) p.set('pickupDate', val('pickupDate'));
+    if (val('returnDate')) p.set('returnDate', val('returnDate'));
 
     window.location.href = '../invoice/index.html?' + p.toString();
   });
@@ -1846,18 +1855,28 @@ Vehicle condition and KM reading will be checked at handover and return.</textar
     if (p.get('deliveryLocation')) $('deliveryLocation').value = p.get('deliveryLocation');
     if (p.get('location')) $('deliveryLocation').value = p.get('location');
     if (p.get('token')) $('token').value = p.get('token');
-    if (p.get('vehName')) {
-      var vName = p.get('vehName');
-      $('vehName').value = vName;
-      var list = loadVehicles();
-      var match = list.find(function (v) { return (v.name || '').toLowerCase() === vName.toLowerCase(); });
+    if (p.get('vehId') || p.get('regNo') || p.get('vehName')) {
+      var vId = p.get('vehId') || '';
+      var vReg = p.get('regNo') || '';
+      var vName = p.get('vehName') || '';
+      var match = (RC && RC.findVehicle) ? (RC.findVehicle(vId || vName, vReg) || RC.findVehicle(vName)) : null;
       if (match) {
         $('vehiclePreset').value = match.id;
+        $('vehName').value = match.name || vName;
+        if ($('vehReg')) $('vehReg').value = match.regNo || vReg;
         $('vehFuel').value = match.fuel || '';
         $('vehSeats').value = match.seats || '';
         if (match.ratePerDay) $('ratePerDay').value = match.ratePerDay;
         if (match.extraHourRate) $('extraHourRate').value = match.extraHourRate;
+        if (match.kmPerDay) $('kmPerDay').value = match.kmPerDay;
+        if (match.extraKMRate) $('extraKMRate').value = match.extraKMRate;
         if (match.deposit) $('deposit').value = match.deposit;
+        if (match.token && !p.get('token')) $('token').value = match.token;
+        if (match.deliveryCharges) $('deliveryCharges').value = match.deliveryCharges;
+        if (match.washingCharges) $('washingCharges').value = match.washingCharges;
+      } else {
+        if (vName) $('vehName').value = vName;
+        if (vReg && $('vehReg')) $('vehReg').value = vReg;
       }
     }
   } catch (urlEx) {}
