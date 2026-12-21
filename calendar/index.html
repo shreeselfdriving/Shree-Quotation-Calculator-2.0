@@ -1490,9 +1490,12 @@
 
       var eventsHtml = dayBookings.map(function (b) {
         var isPickup = (cellDayISO === b.pickupDate);
-        var icon = isPickup ? '🟢' : '🚗';
-        return '<div class="event-chip ' + (b.status || 'confirmed') + '" title="' + b.vehicleName + ' - ' + b.customerName + ' (₹' + (b.tokenAmount || 0) + ' Token)">' +
-                 icon + ' ' + b.vehicleName.split(' ')[0] + ' (' + b.customerName.split(' ')[0] + ')' +
+        var dot = isPickup ? '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#10b981;margin-right:4px;vertical-align:1px;"></span>' : '';
+        var shortVeh = (b.vehicleName || '').split(' ')[0];
+        var plateTag = b.vehicleRegNo ? ' ' + b.vehicleRegNo : '';
+        var custFirst = (b.customerName || '').split(' ')[0];
+        return '<div class="event-chip ' + (b.status || 'confirmed') + '" title="' + esc(b.vehicleName) + (b.vehicleRegNo ? ' [' + esc(b.vehicleRegNo) + ']' : '') + ' - ' + esc(b.customerName) + ' (₹' + (b.tokenAmount || 0) + ' Token)">' +
+                 dot + esc(shortVeh + plateTag) + ' · ' + esc(custFirst) +
                '</div>';
       }).join('');
 
